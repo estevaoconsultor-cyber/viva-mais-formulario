@@ -324,6 +324,7 @@ form.hide{display:none}
 }
 .info{font-size:.84rem; color:var(--cinza); margin:0 0 14px}
 .info b{color:var(--navy)}
+.aviso-funeral{font-size:.82rem; color:#8a5a00; background:#fff7e6; border:1px solid #f5d9a8; border-radius:8px; padding:8px 10px; margin-top:6px}
 
 .resumo{margin-top:6px}
 .resumo .ln{display:flex; justify-content:space-between; gap:10px; font-size:.9rem; padding:6px 0; border-bottom:1px dashed var(--linha)}
@@ -423,7 +424,7 @@ form.hide{display:none}
             <li>Até 80% de desconto em consultas, exames, vacinas e medicamentos</li>
             <li>Bem-estar: plano de entrada gratuito (treino, nutrição, terapia online e meditação)</li>
             <li>Kids: atividades educativas para crianças de 3 a 12 anos</li>
-            <li>Assistência Funeral do titular, com cobertura de até R$ 5.000</li>
+            <li>Assistência Funeral do titular (18 a 75 anos na contratação), com cobertura de até R$ 5.000</li>
             <li>Saúde mental, clube de vantagens e carteirinha digital no app</li>
           </ul>
         </div>
@@ -476,7 +477,7 @@ form.hide{display:none}
     <div class="grid">
       <div class="full"><label for="nome">Nome completo</label><input type="text" id="nome" autocomplete="name"><div class="err" data-for="nome">Informe seu nome completo.</div></div>
       <div><label for="cpf">CPF</label><input type="text" id="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"><div class="err" data-for="cpf">Informe um CPF válido.</div></div>
-      <div><label for="nasc">Data de nascimento</label><input type="date" id="nasc"><div class="err" data-for="nasc">Informe sua data de nascimento (18 anos ou mais).</div></div>
+      <div><label for="nasc">Data de nascimento</label><input type="date" id="nasc"><div class="err" data-for="nasc">Informe sua data de nascimento (18 anos ou mais).</div><div class="aviso-funeral" hidden>Pela data de nascimento, este titular tem mais de 75 anos: a Assistência Funeral não vale para ele (é só para titular de 18 a 75 anos na contratação). Os demais benefícios valem normalmente.</div></div>
       <div><label for="rg">RG</label><input type="text" id="rg"><div class="err" data-for="rg">Informe seu RG.</div></div>
       <div><label for="rgorg">Órgão emissor / UF</label><input type="text" id="rgorg" placeholder="SSP/SP"><div class="err" data-for="rgorg">Informe o órgão emissor.</div></div>
       <div><label for="email">E-mail</label><input type="email" id="email" autocomplete="email" placeholder="voce@email.com"><div class="err" data-for="email">Informe um e-mail válido.</div></div>
@@ -948,6 +949,17 @@ function setErr(el, on){
   var box = document.querySelector('.err[data-for="' + el.id + '"]');
   if(box) box.classList.toggle('on', on);
 }
+/* Assistência Funeral: só para titular de 18 a 75 anos na contratação (aviso, não bloqueia a compra) */
+function avisoFuneral(el){
+  if(!el || el.type !== 'date') return;
+  var tit = el.id === 'nasc' || (el.classList.contains('b-nasc') && !el.closest('.ben[data-menor]'));
+  if(!tit) return;
+  var box = el.id === 'nasc' ? el.parentNode.querySelector('.aviso-funeral') : el.closest('.ben').querySelector('[data-funeral]');
+  if(!box) return;
+  var a = idade(el.value);
+  box.hidden = !(a !== null && a > 75);
+}
+['input', 'change'].forEach(function(ev){ document.addEventListener(ev, function(e){ var t = e.target; if(t && (t.id === 'nasc' || (t.classList && t.classList.contains('b-nasc')))) avisoFuneral(t); }, true); });
 function checkField(el){ var ok = regraCampo(el.id, (el.value || '').trim()); setErr(el, !ok); return ok; }
 CAMPOS_PF.concat(CAMPOS_PJ, CAMPOS_PG).forEach(function(id){
   var el = $(id);
@@ -970,6 +982,7 @@ function benHtml(p){
       campo('Nome completo', 'b-nome', IN('text'), true, 'Informe o nome completo.') +
       campo('CPF', 'b-cpf', IN('text', ' inputmode="numeric" placeholder="000.000.000-00" maxlength="14"'), false, 'Informe um CPF válido.') +
       campo('Data de nascimento', 'b-nasc', IN('date'), false, p.dep ? (p.menor ? 'Pela data, este dependente tem 18 anos ou mais. Volte ao plano e marque "18 anos ou mais".' : 'Pela data, este dependente é menor de 18 anos. Volte ao plano e marque "Menor de 18 anos".') : 'Informe a data de nascimento.');
+  h += (p.dep ? '' : '<div class="full aviso-funeral" data-funeral hidden>Pela data de nascimento, este titular tem mais de 75 anos: a Assistência Funeral não vale para ele (é só para titular de 18 a 75 anos na contratação). Os demais benefícios valem normalmente.</div>');
   if(p.pj){
     h += campo('Sexo', 'b-sexo', SEXO, false, 'Selecione.');
     h += campo('E-mail' + (p.dep ? ' <span class="opt">(opcional)</span>' : ''), 'b-email', IN('email'), false, 'Informe um e-mail válido.');
