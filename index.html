@@ -1265,10 +1265,10 @@ $('s2').addEventListener('submit', function(e){
     if(saved){
       m.innerHTML = 'Recebemos ' + (pf ? 'sua ficha e seus documentos' : 'os dados da empresa e dos beneficiários') + '. Enviamos para <strong>' + esc(email) + '</strong> um e-mail de boas-vindas com ' +
         (pf ? 'o <strong>seu contrato em PDF</strong>' : 'o <strong>contrato da empresa</strong> e a <strong>ficha de beneficiários</strong> em PDF') +
-        '. Nossa equipe está conferindo tudo e, assim que o acesso estiver liberado, você receberá um <strong>e-mail</strong> e uma mensagem no <strong>WhatsApp</strong>. O prazo é de até 24 horas úteis.';
+        '. Nossa equipe está conferindo tudo e, assim que o acesso estiver liberado, você receberá um <strong>e-mail</strong> e uma mensagem no <strong>WhatsApp</strong>. O prazo é de até 48 horas úteis, após a análise dos dados.';
       $('waLink').style.display = 'none';
     } else {
-      m.textContent = 'Só falta confirmar: toque no botão abaixo para enviar os dados pelo WhatsApp. Assim que recebermos, ativamos o plano em até 24 horas úteis.';
+      m.textContent = 'Só falta confirmar: toque no botão abaixo para enviar os dados pelo WhatsApp. Assim que recebermos, ativamos o plano em até 48 horas úteis, após a análise dos dados.';
     }
     $('welAcesso').textContent = pf
       ? 'Use o CPF e o e-mail informados nesta ficha. O login só funciona depois que você receber a confirmação de ativação.'
